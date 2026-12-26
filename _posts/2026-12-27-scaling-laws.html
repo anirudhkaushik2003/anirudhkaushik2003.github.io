@@ -1,20 +1,19 @@
 ---
 layout: none
-title: "Scaling Laws: From FLOPs to a complete LLM training recipe"
+title: "Scaling Laws for Large Language Models: Compute Allocation and Hyperparameter Transfer"
 date: 2026-12-27 00:00:00 +0530
 description: A 20-step mathematical guide to LLM scaling laws, compute allocation, maximal update parameterization and μTransfer.
 tags: [LLMs, Scaling Laws]
 categories: [Machine Learning]
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A 20-step mathematical guide to LLM scaling laws, compute allocation, maximal update parameterization and μTransfer."><title>Scaling Laws: From FLOPs to a complete LLM training recipe</title><style>:root{color-scheme:light;--bg:#fcfaf6;--paper:#fffefa;--panel:#f6f8fa;--ink:#1c2934;--muted:#566675;--line:#d9e0e5;--accent:#205bb3;--green:#0e8060;--sidebar:300px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A 20-step mathematical guide to LLM scaling laws, compute allocation, maximal update parameterization and μTransfer."><title>Scaling Laws for Large Language Models: Compute Allocation and Hyperparameter Transfer</title><style>:root{color-scheme:light;--bg:#fcfaf6;--paper:#fffefa;--panel:#f6f8fa;--ink:#1c2934;--muted:#566675;--line:#d9e0e5;--accent:#205bb3;--green:#0e8060;--sidebar:300px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.68}a{color:var(--accent);text-underline-offset:3px}button,input,select{font:inherit}button,a,input,select{outline-offset:3px}button{cursor:pointer}.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);max-width:1580px;margin:0 auto;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:30px 20px 40px 22px;background:#f3f5f5;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35}.side-title{font-weight:750;font-size:17px;letter-spacing:-.02em;margin-bottom:4px}.side-sub{font-size:12px;color:var(--muted);margin-bottom:24px}.side-group{font-weight:700;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:21px 0 8px}.sidebar a{display:grid;grid-template-columns:25px 1fr;gap:8px;align-items:start;padding:8px;border-radius:7px;text-decoration:none;color:#394957;transition:.15s background}.sidebar a:hover,.sidebar a.active{background:#e4ecfa;color:#17478b}.sidebar a span{font-family:var(--mono);font-weight:650;font-size:12px;color:#48688a}.sidebar a.active{font-weight:650}.read-progress{height:4px;background:#dce3ea;position:fixed;top:0;left:0;right:0;z-index:20}.read-progress i{display:block;height:100%;background:var(--accent);width:0}.content{min-width:0;max-width:1030px;width:100%;padding:70px 68px 100px;margin-inline:auto}.content h1,.content h2,.content h3,.content h4,.content h5{font-family:system-ui,sans-serif;line-height:1.16;letter-spacing:-.025em;color:#203046}.content h1{font-size:clamp(36px,5vw,59px);margin:0 0 28px;font-weight:770;max-width:17ch}.content h2{font-size:clamp(28px,3.4vw,36px);margin:76px 0 28px;padding-top:27px;border-top:2px solid #bed0e0;font-weight:740;letter-spacing:-.035em}.content h3{font-size:23px;margin:35px 0 16px;font-weight:690}.content h4{font-size:19px;margin:26px 0 13px;letter-spacing:-.01em}.content h5{font-size:16px;margin:20px 0 10px;letter-spacing:0}.content p{margin:0 0 17px}.content p+ul,.content p+ol{margin-top:-5px}.content ul,.content ol{padding-left:26px;margin:14px 0 22px}.content li{padding-left:3px;margin:5px 0}.content strong{font-weight:700}.content blockquote{border-left:3px solid #91aeda;margin:22px 0;padding:8px 20px;background:#f0f4fa;color:#384d62}.content blockquote p:last-child{margin:0}.content hr{border:none;border-top:1px solid var(--line);margin:26px 0}.math.inline{white-space:normal}.math.display{display:block;max-width:100%;overflow-x:auto;padding:10px 4px;margin:8px 0;text-align:center}math{font-size:1.03em}math[display=block]{font-size:1.16em;max-width:100%}.content p:has(>.math.display:only-child){margin:4px 0 8px}.content table{border-collapse:collapse;width:100%;margin:20px 0 25px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.45;table-layout:auto}.content th,.content td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.content thead{color:#334b61;background:#eaf0f3}.content tbody tr:nth-child(even){background:#f4f6f6}.content td math,.content th math{font-size:1.05em}.content td,.content th{overflow-wrap:normal}.table-scroll{overflow-x:auto;max-width:100%;margin:12px 0}.table-scroll table{margin:0}.content pre{background:#203042;color:#edf4fa;border-radius:10px;font-family:var(--mono);font-size:14px;line-height:1.55;padding:20px;overflow:auto}.content code:not(pre code){font-family:var(--mono);font-size:.84em;background:#edf1f3;padding:2px 4px;border-radius:4px}.source-diagram{max-width:560px;margin:24px auto;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.source-diagram svg{display:block;width:100%;height:auto;max-height:460px}.widget,.figure{font-family:system-ui,sans-serif;font-size:14px;line-height:1.45;margin:25px 0 32px;background:var(--paper);border:1px solid #cad6df;border-radius:12px;padding:20px;box-shadow:0 3px 14px #253d5210;overflow:auto;max-width:100%}.widget-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}.widget-head h4{font-size:18px;line-height:1.2;margin:0;flex:1}.live-dot{width:8px;height:8px;border-radius:100%;background:var(--green);flex:none;box-shadow:0 0 0 4px #0e806014}.reset,.copy-recipe{background:#fff;border:1px solid #b9cadb;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:650;color:#20508c}.reset:hover,.copy-recipe:hover{background:#ebf2fe}.copy-recipe{font-size:14px;padding:9px 14px}.copy-status{margin-left:10px;color:#0c7658}.recipe-text{width:100%;height:240px;display:block;margin-top:12px;font:12px var(--mono);padding:12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 23px;margin:0 0 20px}.control{display:block;min-width:0;max-width:100%}.control>span{display:flex;justify-content:space-between;gap:10px;font-weight:600;color:#364959;font-size:13px;margin-bottom:7px}.control output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);font-weight:750}.control input[type=range]{display:block;accent-color:var(--accent);width:100%;cursor:ew-resize;margin:4px 0}.control input[type=number],.control select{display:block;width:100%;padding:8px 10px;background:#fff;border:1px solid #aebdc9;border-radius:6px;color:var(--ink);font-size:14px}.range-end{display:flex;justify-content:space-between;color:#677889;font-size:12px}.result{border-top:1px solid var(--line);padding-top:16px}.widget-caption{font-size:12px!important;color:var(--muted);margin:13px 0 0!important;line-height:1.45}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:0 0 15px}.metric{padding:12px 13px;background:#f1f5f8;border:1px solid #d8e2eb;border-radius:8px;min-width:0;overflow-wrap:anywhere}.metric span{font-size:12px;color:#4a6176;display:block;margin-bottom:6px;font-weight:550}.metric strong{font-size:24px;color:#163e6b;font-weight:750;letter-spacing:-.04em;display:block;line-height:1.17;font-variant-numeric:tabular-nums}.metric small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.plot,.network{display:block;width:100%;height:auto;color:#334155;overflow:visible;margin:12px 0 0}.plot text,.network text,.norm-drawing text{font-size:12px;fill:#465d71;font-family:system-ui,sans-serif}.axis-label{font-size:12px;font-weight:650}.gridline{stroke:#dce4eb;stroke-width:1;fill:none}.axis{stroke:#7b90a2;stroke-width:1;fill:none}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 15px;margin:7px 0 12px;line-height:1.35;font-size:12px;color:#485d70}.legend span{display:flex;align-items:center;gap:6px}.legend i{height:3px;width:16px;display:inline-block;border-radius:4px}.widget h5{font-size:15px;letter-spacing:0;margin:16px 0 10px}.bars{display:grid;gap:12px;margin:11px 0}.bar-row{display:grid;grid-template-columns:minmax(105px,1.2fr) minmax(100px,2.2fr) minmax(72px,.9fr);align-items:center;gap:9px;font-size:12px}.bar-track{height:15px;background:#e7edf2;border-radius:4px;overflow:hidden}.bar-track div{height:100%;border-radius:4px}.bar-row strong{text-align:right;font-variant-numeric:tabular-nums}.norm-drawing{width:min(100%,400px);display:block;margin:auto}.sequence{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:12px 0}.sequence>div{flex:1 1 98px;text-align:center;border:1px solid #c8d6e0;border-radius:8px;padding:13px 8px;background:#f4f7fb;min-width:95px;font-size:12px}.sequence>span{color:#59748f;font-weight:700}.sequence strong{color:#234d80}.error{color:#a62b28}.backtop{position:fixed;bottom:23px;right:22px;font:13px system-ui,sans-serif;text-decoration:none;padding:10px 14px;background:#fff;border:1px solid #bac9d5;border-radius:8px;box-shadow:0 4px 10px #233d5514;z-index:10}.mobile-nav{display:none}.kicker{letter-spacing:.1em;text-transform:uppercase;font:700 12px system-ui,sans-serif;color:#58708a;margin-bottom:20px}.intro-note{font:13px system-ui,sans-serif;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:50px;padding-top:24px;font:13px system-ui,sans-serif;color:var(--muted)}
 @media(max-width:1050px){:root{--sidebar:250px}.content{padding:50px 34px 80px}.sidebar{padding:25px 13px}.metric strong{font-size:21px}}
 @media(max-width:760px){.layout{display:block}.sidebar{display:none}.content{padding:36px 19px 72px;font-size:17px}.content h1{font-size:38px}.content h2{font-size:28px;margin:55px 0 20px}.content h3{font-size:21px}.mobile-nav{display:block;margin:0 0 28px;font:14px system-ui,sans-serif;padding:12px;background:#f1f5f7;border-radius:8px;border:1px solid var(--line)}.mobile-nav summary{cursor:pointer;font-weight:650}.mobile-nav a{display:block;padding:7px 4px;text-decoration:none}.controls{grid-template-columns:1fr}.widget,.figure{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:10px}.metric strong{font-size:21px}.content table{font-size:13px}.content th,.content td{padding:9px 8px}.backtop{bottom:12px;right:12px}.bar-row{grid-template-columns:minmax(80px,1fr) minmax(60px,1fr) minmax(65px,.8fr)}}
 @media print{.sidebar,.mobile-nav,.backtop,.read-progress,.reset,.copy-recipe{display:none}.layout{display:block}.content{max-width:none;padding:0 12mm;font-size:12pt}.content h2{break-before:page}.widget,.figure,.source-diagram{break-inside:avoid;box-shadow:none}.widget .controls{display:none}.content h1,.content h2,.content h3{break-after:avoid}body{background:white}.metric{background:#f3f5f7!important}}
 </style></head>
-<body id="top"><div class="read-progress" aria-hidden="true"><i></i></div><div class="layout"><aside class="sidebar"><div class="side-title">Scaling laws</div><div class="side-sub">A 20-step mathematical guide</div><nav aria-label="Table of contents"><div class="side-group">I · Compute scaling</div><a href="#step-01"><span>01</span><div>Derive the training compute approximation (C ≈ 6ND)</div></a><a href="#step-02"><span>02</span><div>Formulate the compute allocation problem</div></a><a href="#step-03"><span>03</span><div>Find the optimal model size at a smaller compute budget</div></a><a href="#step-04"><span>04</span><div>Repeat the experiment at multiple compute budgets</div></a><a href="#step-05"><span>05</span><div>Fit a mathematical function to the optimal model sizes</div></a><a href="#step-06"><span>06</span><div>Determine the constant k and construct the scaling recipe</div></a><a href="#step-07"><span>07</span><div>Fit a scaling law for validation loss</div></a><a href="#step-08"><span>08</span><div>Understand the functional form of the loss scaling law</div></a><a href="#step-09"><span>09</span><div>Predict the validation loss at the target compute budget</div></a><div class="side-group">II · Parameterization</div><a href="#step-10"><span>10</span><div>Extend the scaling recipe to other hyperparameters</div></a><a href="#step-11"><span>11</span><div>Understand what happens when we increase network width</div></a><a href="#step-12"><span>12</span><div>Derive the correct weight initialization</div></a><a href="#step-13"><span>13</span><div>Derive how activation updates scale with network width</div></a><a href="#step-14"><span>14</span><div>Scaling the learning rate with width</div></a><a href="#step-15"><span>15</span><div>Standard Parameterization (SP)</div></a><a href="#step-16"><span>16</span><div>Deriving Maximal Update Parameterization (μP)</div></a><a href="#step-17"><span>17</span><div>Input, hidden and output layer scaling in μP</div></a><a href="#step-18"><span>18</span><div>Extending μP to Adam and Transformers</div></a><div class="side-group">III · Transfer & recipe</div><a href="#step-19"><span>19</span><div>Hyperparameter sweeps and μTransfer</div></a><a href="#step-20"><span>20</span><div>Assemble the complete LLM scaling recipe</div></a></nav></aside><main class="content"><div class="kicker">Scaling laws · from first principles</div><details class="mobile-nav"><summary>Contents — 20 steps</summary><a href="#step-01">01 · Derive the training compute approximation (C ≈ 6ND)</a><a href="#step-02">02 · Formulate the compute allocation problem</a><a href="#step-03">03 · Find the optimal model size at a smaller compute budget</a><a href="#step-04">04 · Repeat the experiment at multiple compute budgets</a><a href="#step-05">05 · Fit a mathematical function to the optimal model sizes</a><a href="#step-06">06 · Determine the constant k and construct the scaling recipe</a><a href="#step-07">07 · Fit a scaling law for validation loss</a><a href="#step-08">08 · Understand the functional form of the loss scaling law</a><a href="#step-09">09 · Predict the validation loss at the target compute budget</a><a href="#step-10">10 · Extend the scaling recipe to other hyperparameters</a><a href="#step-11">11 · Understand what happens when we increase network width</a><a href="#step-12">12 · Derive the correct weight initialization</a><a href="#step-13">13 · Derive how activation updates scale with network width</a><a href="#step-14">14 · Scaling the learning rate with width</a><a href="#step-15">15 · Standard Parameterization (SP)</a><a href="#step-16">16 · Deriving Maximal Update Parameterization (μP)</a><a href="#step-17">17 · Input, hidden and output layer scaling in μP</a><a href="#step-18">18 · Extending μP to Adam and Transformers</a><a href="#step-19">19 · Hyperparameter sweeps and μTransfer</a><a href="#step-20">20 · Assemble the complete LLM scaling recipe</a></details><h1 id="from-flops-to-a-complete-llm-scaling-recipe">From FLOPs to a
-complete LLM scaling recipe</h1>
+<body id="top"><div class="read-progress" aria-hidden="true"><i></i></div><div class="layout"><aside class="sidebar"><div class="side-title">Scaling laws</div><div class="side-sub">A 20-step mathematical guide</div><nav aria-label="Table of contents"><div class="side-group">I · Compute scaling</div><a href="#step-01"><span>01</span><div>Derive the training compute approximation (C ≈ 6ND)</div></a><a href="#step-02"><span>02</span><div>Formulate the compute allocation problem</div></a><a href="#step-03"><span>03</span><div>Find the optimal model size at a smaller compute budget</div></a><a href="#step-04"><span>04</span><div>Repeat the experiment at multiple compute budgets</div></a><a href="#step-05"><span>05</span><div>Fit a mathematical function to the optimal model sizes</div></a><a href="#step-06"><span>06</span><div>Determine the constant k and construct the scaling recipe</div></a><a href="#step-07"><span>07</span><div>Fit a scaling law for validation loss</div></a><a href="#step-08"><span>08</span><div>Understand the functional form of the loss scaling law</div></a><a href="#step-09"><span>09</span><div>Predict the validation loss at the target compute budget</div></a><div class="side-group">II · Parameterization</div><a href="#step-10"><span>10</span><div>Extend the scaling recipe to other hyperparameters</div></a><a href="#step-11"><span>11</span><div>Understand what happens when we increase network width</div></a><a href="#step-12"><span>12</span><div>Derive the correct weight initialization</div></a><a href="#step-13"><span>13</span><div>Derive how activation updates scale with network width</div></a><a href="#step-14"><span>14</span><div>Scaling the learning rate with width</div></a><a href="#step-15"><span>15</span><div>Standard Parameterization (SP)</div></a><a href="#step-16"><span>16</span><div>Deriving Maximal Update Parameterization (μP)</div></a><a href="#step-17"><span>17</span><div>Input, hidden and output layer scaling in μP</div></a><a href="#step-18"><span>18</span><div>Extending μP to Adam and Transformers</div></a><div class="side-group">III · Transfer & recipe</div><a href="#step-19"><span>19</span><div>Hyperparameter sweeps and μTransfer</div></a><a href="#step-20"><span>20</span><div>Assemble the complete LLM scaling recipe</div></a></nav></aside><main class="content"><div class="kicker">Scaling laws · from first principles</div><details class="mobile-nav"><summary>Contents — 20 steps</summary><a href="#step-01">01 · Derive the training compute approximation (C ≈ 6ND)</a><a href="#step-02">02 · Formulate the compute allocation problem</a><a href="#step-03">03 · Find the optimal model size at a smaller compute budget</a><a href="#step-04">04 · Repeat the experiment at multiple compute budgets</a><a href="#step-05">05 · Fit a mathematical function to the optimal model sizes</a><a href="#step-06">06 · Determine the constant k and construct the scaling recipe</a><a href="#step-07">07 · Fit a scaling law for validation loss</a><a href="#step-08">08 · Understand the functional form of the loss scaling law</a><a href="#step-09">09 · Predict the validation loss at the target compute budget</a><a href="#step-10">10 · Extend the scaling recipe to other hyperparameters</a><a href="#step-11">11 · Understand what happens when we increase network width</a><a href="#step-12">12 · Derive the correct weight initialization</a><a href="#step-13">13 · Derive how activation updates scale with network width</a><a href="#step-14">14 · Scaling the learning rate with width</a><a href="#step-15">15 · Standard Parameterization (SP)</a><a href="#step-16">16 · Deriving Maximal Update Parameterization (μP)</a><a href="#step-17">17 · Input, hidden and output layer scaling in μP</a><a href="#step-18">18 · Extending μP to Adam and Transformers</a><a href="#step-19">19 · Hyperparameter sweeps and μTransfer</a><a href="#step-20">20 · Assemble the complete LLM scaling recipe</a></details><h1 id="from-flops-to-a-complete-llm-scaling-recipe">Scaling Laws for Large Language Models: Compute Allocation and Hyperparameter Transfer</h1>
 <p>Suppose you have
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>25</mn></msup><annotation encoding="application/x-tex">10^{25}</annotation></semantics></math>
 FLOPs to train a dense language model. How large should the model be?
@@ -37,15 +36,7 @@ A <em>scaling recipe</em> maps resources to a training configuration,
 We can test and compare recipes at smaller scales, fit functions to
 their results, and extrapolate to a target budget. Predictability
 matters at least as much as optimality.</p>
-<p>This guide follows the original twenty-step derivation: from the
-arithmetic of a single neuron through IsoFLOP experiments,
-compute-optimal allocation, loss extrapolation, parameterization,
-μTransfer, and the economics of a hypothetical 200B-parameter
-Transformer. The experimental data and numerical training recipe are
-<strong>hypothetical teaching examples</strong>, not measured benchmarks
-or recommended production hyperparameters. Interactive controls are
-reconstructed from the transcript; the original export did not preserve
-live values.</p>
+<p>We will build a scaling recipe from first principles, starting with the arithmetic of a single neuron and progressing through IsoFLOP experiments, compute-optimal allocation, loss extrapolation, parameterization, μTransfer, and the economics of a hypothetical 200-billion-parameter Transformer. The numerical experiments in this post are illustrative, not measured training benchmarks.</p>
 <p><strong>Background papers:</strong> <a
 href="https://arxiv.org/abs/2001.08361">Kaplan et al. (2020)</a>, <a
 href="https://arxiv.org/abs/2203.15556">Hoffmann et al. (2022)</a>, <a
@@ -1483,9 +1474,9 @@ time while achieving only 40% MFU.</p>
 perform?</h4>
 <p>A single NVIDIA B200 Blackwell GPU has the following theoretical peak
 computational throughput, depending on numerical precision. [<a
-href="https://www.nvidia.com/en-us/data-center/hgx/?utm_source=chatgpt.com">NVIDIA
+href="https://www.nvidia.com/en-us/data-center/hgx/">NVIDIA
 HGX Platform</a>; <a
-href="https://ocf.co.uk/media/nvldqqds/blackwell-datasheet-4204213.pdf?utm_source=chatgpt.com#page=8">Datasheet
+href="https://ocf.co.uk/media/nvldqqds/blackwell-datasheet-4204213.pdf#page=8">Datasheet
 for NVIDIA Blackwell Architecture</a>]</p>
 <div class="table-scroll"><table>
 <thead>
@@ -1540,7 +1531,7 @@ for NVIDIA Blackwell Architecture</a>]</p>
 1\text{ PFLOP/s}=10^{15}\text{ FLOP/s}
 </annotation></semantics></math></p>
 <p>Source: <a
-href="https://www.nvidia.com/en-us/data-center/hgx/?utm_source=chatgpt.com">nvidia.com</a>.</p>
+href="https://www.nvidia.com/en-us/data-center/hgx/">nvidia.com</a>.</p>
 <h4 id="b200-vs-h100">3. B200 vs H100</h4>
 <h3 id="peak-dense-bf16-throughput-per-gpu">Peak dense BF16 throughput
 per GPU</h3>
@@ -1662,9 +1653,7 @@ GPUs.</strong></p>
 <p>That is the quantity we need to calculate the rental cost.</p>
 <h4 id="how-much-does-training-cost">2. How much does training
 cost?</h4>
-<p>The original discussion cited the following B200 rental-rate
-estimates on December 26, 2026 (historical illustrative inputs, not
-independently reverified here):</p>
+<p>For comparison, consider these indicative B200 rental-rate estimates as of December 26, 2026:</p>
 <div class="table-scroll"><table>
 <colgroup>
 <col style="width: 50%" />
@@ -1678,43 +1667,43 @@ independently reverified here):</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="https://gpuhour.com/gpus/b200/?utm_source=chatgpt.com">QIT
+<td><a href="https://gpuhour.com/gpus/b200/">QIT
 (price comparison)</a></td>
 <td>$4.68</td>
 </tr>
 <tr class="even">
 <td><a
-href="https://getdeploying.com/gpus/nvidia-b200?utm_source=chatgpt.com">UpCloud
+href="https://getdeploying.com/gpus/nvidia-b200">UpCloud
 (reserved)</a></td>
 <td>$5.35</td>
 </tr>
 <tr class="odd">
 <td><a
-href="https://getdeploying.com/gpus/nvidia-b200?utm_source=chatgpt.com">Lambda</a></td>
+href="https://getdeploying.com/gpus/nvidia-b200">Lambda</a></td>
 <td>$7.69</td>
 </tr>
 <tr class="even">
 <td><a
-href="https://www.e2enetworks.com/pricing?utm_source=chatgpt.com">E2E
+href="https://www.e2enetworks.com/pricing">E2E
 Networks</a></td>
 <td>$7.99</td>
 </tr>
 <tr class="odd">
 <td><a
-href="https://www.spheron.network/gpu-rental/?utm_source=chatgpt.com">Spheron</a></td>
+href="https://www.spheron.network/gpu-rental/">Spheron</a></td>
 <td>$8.03</td>
 </tr>
 </tbody>
 </table></div>
 <p>These are published rental rates, not guaranteed quotes for a
 10,000-GPU cluster. [<a
-href="https://www.e2enetworks.com/pricing?utm_source=chatgpt.com">GPU
+href="https://www.e2enetworks.com/pricing">GPU
 Cloud Pricing | NVIDIA GPUs from ₹30/hr</a>; <a
-href="https://www.spheron.network/gpu-rental/?utm_source=chatgpt.com">Rent
+href="https://www.spheron.network/gpu-rental/">Rent
 a GPU from $0.72/hr: Cloud GPU Rental</a>; <a
-href="https://getdeploying.com/gpus/nvidia-b200?utm_source=chatgpt.com">Nvidia
+href="https://getdeploying.com/gpus/nvidia-b200">Nvidia
 B200 Rental Prices: Compare 57 Providers</a>; <a
-href="https://gpuhour.com/gpus/b200/?utm_source=chatgpt.com">NVIDIA B200
+href="https://gpuhour.com/gpus/b200/">NVIDIA B200
 Cloud Price Comparison</a>]</p>
 <p>Let us assume a negotiated rental rate of $5 per GPU-hour.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Cost</mtext><mo>=</mo><mtext mathvariant="normal">GPU-hours</mtext><mo>×</mo><mtext mathvariant="normal">Hourly rate</mtext></mrow><annotation encoding="application/x-tex">
@@ -7409,7 +7398,7 @@ configuration.</p>
 how much it will cost</strong>.</p>
 <p>Experimental validation answers <strong>whether our assumptions
 actually hold</strong>.</p>
-<footer>Consolidated from the supplied conversation, with reconstructed interactive examples. Numerical experiments are synthetic; hardware and pricing estimates retain the original assumptions.</footer></main></div><a href="#top" class="backtop">Back to top ↑</a><script>'use strict';
+</main></div><a href="#top" class="backtop">Back to top ↑</a><script>'use strict';
 const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelectorAll(q)];
 const colors=['#2563eb','#d97706','#059669','#9333ea','#db2777'];
 const pow=(x)=>10**x;
